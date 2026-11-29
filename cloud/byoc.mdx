@@ -1,0 +1,37 @@
+---
+title: Bring Your Own Cloud (BYOC)
+description: Run Turso Cloud inside your own AWS account. Same product and API, with data and compute in infrastructure you control. Production ready, available on the Enterprise plan.
+sidebarTitle: BYOC
+---
+
+Turso Cloud BYOC (Bring Your Own Cloud) runs Turso Cloud inside your own cloud account. It is the same product, with the same API and the same workflows. Your data stays in your account, and Turso has no access to it.
+
+BYOC is production ready and available on the [Enterprise plan](https://turso.tech/pricing).
+
+## Supported clouds
+
+BYOC supports AWS. For GCP or Azure, [contact the Turso team](https://turso.tech/contact).
+
+## How it works
+
+A BYOC deployment works like another Turso Cloud region for your organization. You create and manage databases in it the same way you would in any other region, using the [CLI](/cli/introduction), the [Platform API](/api-reference/introduction) or the dashboard. The databases run on infrastructure you own.
+
+- **Your account, your bill.** Compute and storage run in your cloud account and appear on your own cloud bill.
+- **Managed operations.** Turso operates the platform, so your team doesn't build or run its own database service.
+- **Your security model.** Access to your databases follows the security controls of your cloud account.
+
+## BYOC, on-prem and embedded
+
+- **BYOC** runs Turso Cloud in your account with a public cloud provider.
+- **On-prem** means running on hardware in your own data center. BYOC is not on-prem.
+- If you want an embedded database on your own servers or devices, the open-source [Turso Database](/tursodb/quickstart) runs anywhere, without Turso Cloud.
+
+## Related
+
+- [Durability](/cloud/durability): how Turso Cloud stores data in S3 and S3 Express One Zone
+- [Encryption](/cloud/encryption): per-database encryption with your own keys
+- [Private Endpoints](/cloud/private-endpoints): connect over AWS PrivateLink
+
+## Get started
+
+BYOC is set up with the Turso team. [Contact sales](https://turso.tech/contact) to plan your deployment.

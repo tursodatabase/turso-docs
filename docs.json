@@ -159,7 +159,8 @@
           {
             "group": "Changelog",
             "pages": [
-              "tursodb/changelog"
+              "tursodb/changelog",
+              "feature-status"
             ]
           }
         ]
@@ -174,9 +175,11 @@
               "quickstart",
               "local-development",
               "libsql",
+              "cloud/concurrent-writes",
               "cloud/limitations",
               "cloud/migrate-to-turso",
               "cloud/durability",
+              "cloud/byoc",
               "cloud/private-endpoints",
               "cloud/allow-rules",
               "cloud/encryption",
