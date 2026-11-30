@@ -1,0 +1,43 @@
+---
+title: Concurrent Writes on Turso Cloud
+description: Run transactions with BEGIN CONCURRENT on Turso Cloud so multiple writers proceed in parallel. Currently in beta.
+sidebarTitle: Concurrent Writes
+---
+
+<Note>
+  Concurrent writes on Turso Cloud are in beta because they were added to Turso Cloud recently. The label reflects the Cloud offering, not the engine: concurrent writes (MVCC and `BEGIN CONCURRENT`) are production ready in [Turso Database](/tursodb/concurrent-writes).
+</Note>
+
+With concurrent writes, transactions started with `BEGIN CONCURRENT` let multiple writers proceed in parallel instead of waiting for a single write lock. Conflicts are detected at the row level: transactions that write to different rows commit without blocking each other.
+
+## Requirements
+
+Concurrent writes require a Turso database, which uses the Turso Database engine rather than libSQL. Create one with:
+
+```bash
+turso db create --tursodb my-database
+```
+
+Turso databases on Turso Cloud are an opt-in beta. See [Feature status](/feature-status).
+
+## Use BEGIN CONCURRENT
+
+Start the transaction with `BEGIN CONCURRENT` instead of `BEGIN`:
+
+```sql
+BEGIN CONCURRENT;
+UPDATE inventory SET quantity = quantity - 1 WHERE item_id = 42;
+INSERT INTO orders (item_id, customer_id) VALUES (42, 7);
+COMMIT;
+```
+
+Connect with the Turso serverless drivers: [`@tursodatabase/serverless`](/sdk/ts/quickstart) for TypeScript, `turso_serverless` for Python and Rust.
+
+## Handle conflicts
+
+If two concurrent transactions write to the same rows, one of them fails with a conflict error. Your application should catch the error, roll back, and retry the transaction. See [Handling Conflicts](/tursodb/concurrent-writes#handling-conflicts) for retry examples.
+
+## Related
+
+- [Concurrent Writes in Turso Database](/tursodb/concurrent-writes): how MVCC and `BEGIN CONCURRENT` work in the engine
+- [Feature status](/feature-status)

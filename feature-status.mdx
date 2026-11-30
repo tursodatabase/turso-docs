@@ -1,0 +1,52 @@
+---
+title: Feature status
+description: Turso Database is production ready. See which Turso Database, Turso Cloud, Turso Sync and AgentFS features are production ready, in beta or experimental.
+sidebarTitle: Feature status
+---
+
+# Feature status
+
+Turso Database is production ready. Features are production ready unless they are listed below as beta or experimental.
+
+Turso Database on Turso Cloud is an opt-in beta because it was added to Turso Cloud recently. The label reflects the Cloud offering, not the maturity of the Turso Database engine.
+
+This page is updated whenever a feature's status changes. Last updated: November 29, 2026.
+
+## Production ready
+
+| Feature | Product | Production ready since |
+|---------|---------|------------------------|
+| [Turso Database](/tursodb/quickstart) (embedded) | Turso Database | — |
+| [MVCC and `BEGIN CONCURRENT`](/tursodb/concurrent-writes) | Turso Database | Turso 0.8.0 |
+| [Window functions](/sql-reference/functions/window) | Turso Database | Turso 0.8.0 |
+| [Indexes](/sql-reference/statements/create-index) | Turso Database | Turso 0.4.0 |
+| [Branching](/features/branching) | Turso Cloud | — |
+| BYOC (Bring Your Own Cloud) | Turso Cloud | — |
+
+## Opt-in beta
+
+| Feature | Product |
+|---------|---------|
+| [Turso Database on Turso Cloud](/turso-cloud) | Turso Cloud |
+
+## Beta
+
+| Feature | Product |
+|---------|---------|
+| [Recursive CTEs](/sql-reference/statements/select) (`WITH RECURSIVE`) | Turso Database |
+| [Change data capture (CDC)](/tursodb/cdc) | Turso Database |
+| Concurrent writes on Turso Cloud | Turso Cloud |
+| [Turso Sync](/sync/usage) | Turso Database and Turso Cloud |
+| [AgentFS](/agentfs/introduction) | AgentFS |
+
+## Experimental
+
+| Feature | Product | Notes |
+|---------|---------|-------|
+| [Multi-process access](/sql-reference/multiprocess-access) | Turso Database | |
+| [Materialized views](/sql-reference/statements/create-materialized-view) (incremental view maintenance) | Turso Database | |
+| [Encryption at rest](/tursodb/encryption) | Turso Database | Separate from Turso Cloud's per-database encryption |
+| [Full-text search](/sql-reference/functions/fts) | Turso Database | |
+| Postgres compatibility | Turso Database | Separate `tursopg` binary |
+
+For the flags that enable beta and experimental SQL features, see [Beta and Experimental Features](/sql-reference/experimental-features).

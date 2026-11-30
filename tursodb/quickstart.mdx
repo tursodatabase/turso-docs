@@ -94,7 +94,7 @@ This will return:
 
 ## Experimental Features
 
-You can enable experimental features when launching `tursodb` using various flags such as `--experimental-encryption`, `--experimental-mvcc`, `--experimental-strict`, and `--experimental-views`.
+You can enable experimental features when launching `tursodb` using various flags such as `--experimental-encryption`, `--experimental-strict`, and `--experimental-views`. MVCC needs no flag: it is production ready and enabled with `PRAGMA journal_mode = mvcc`.
 
 **Note:** These features are not production ready, so do not use them for critical data right now.
 
