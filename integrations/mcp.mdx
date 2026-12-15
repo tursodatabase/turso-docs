@@ -96,6 +96,27 @@ apart and confirm before doing anything that changes data.
   3. Approve access in the browser (see [Authorize](#authorize-access) below).
 
   </Tab>
+  <Tab title="Nodecode">
+
+  Add the remote server to `~/.nodecode/config.jsonc`:
+
+  ```json
+  {
+    "mcp": {
+      "servers": {
+        "turso": { "url": "https://mcp.turso.ai/mcp" }
+      }
+    }
+  }
+  ```
+
+  Then sign in: `/mcp` shows **turso** with a **Sign in** action, and `/mcp login turso`
+  does the same thing. Either answers the address to open in the browser; approve
+  access there and the server is connected. Nodecode keeps the token in
+  `~/.nodecode/mcp/oauth.json` and refreshes it on its own.
+
+  </Tab>
+
   <Tab title="Other MCP clients">
 
   Point any MCP client that supports remote (Streamable HTTP) servers with OAuth
