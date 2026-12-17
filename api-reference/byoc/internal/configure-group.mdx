@@ -1,0 +1,15 @@
+---
+sidebarTitle: Configure Group
+openapi: "/api-reference/byoc-internal-openapi.json PATCH /v3/organizations/{organizationId}/groups/{groupId}"
+---
+
+<RequestExample>
+
+```bash cURL
+curl -L -X PATCH 'https://internal-api.example.com/v3/organizations/{organizationId}/groups/{groupId}' \
+  -H 'Authorization: Bearer TOKEN' \
+  -H 'Content-Type: application/json' \
+  -d '{"delete_protection": true}'
+```
+
+</RequestExample>

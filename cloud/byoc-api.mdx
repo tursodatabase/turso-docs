@@ -1,0 +1,55 @@
+---
+title: BYOC API concepts
+description: How the Turso Cloud control plane API works in a BYOC deployment. Listeners, addressing, resources and server fleets.
+sidebarTitle: API concepts
+---
+
+In a [BYOC](/cloud/byoc) deployment, `db-api` is the control plane. This page explains the concepts. For each endpoint, see the [BYOC API reference](/api-reference/byoc/user/create-database).
+
+## Two listeners
+
+`db-api` has two listeners. Each one has its own address and its own authentication.
+
+- **User API**: for the CLI, the dashboard and your applications. The caller sends a JWT from your identity provider. `db-api` finds the caller's role in the organization (`viewer`, `member`, `admin` or `owner`) and compares it with the roles that the endpoint accepts. If the role is not accepted, it returns `403`.
+- **Internal API**: for your backend services. The caller sends a JWT that `db-api` verifies against the configured JWKS. It provisions organizations, groups and databases, and it manages server fleets and instances.
+
+<Warning>
+  The Internal API has no per-organization role check: every caller it accepts can manage all organizations, groups, databases and servers. If its auth is set to `intentionally-no-auth`, it accepts every request without a token. Keep the Internal API listener inside your network and give its tokens only to trusted services.
+</Warning>
+
+## First call
+
+1. The user must be a member of the organization. Each organization has a list of `members`, and each member has a `user_id` and a `role`. The `user_id` is the `sub` claim of that user's JWT. On the Internal API, [register organization](/api-reference/byoc/internal/register-organization) sets the list, and [configure organization](/api-reference/byoc/internal/update-organization) replaces it.
+2. The user gets a JWT from the identity provider whose JWKS the User API listener is configured with.
+3. The user calls the User API with `Authorization: Bearer <JWT>`, for example to [list databases](/api-reference/byoc/user/list-databases). If the `sub` is not a member of the organization, `db-api` returns `403`.
+
+The addresses of the two listeners come from your deployment.
+
+## Resources
+
+An **organization** contains **groups**, and a group contains **databases**. A group token gives access to all databases in the group. A database token gives access to one database.
+
+## Addressing: `/v3` and `/v1`
+
+- `/v3` routes use IDs: `/v3/organizations/{organizationId}/databases/{databaseId}`.
+- `/v1` routes use the organization slug and the database or group name: `/v1/organizations/{organizationSlug}/databases/{databaseName}`. They have the same shape as the public Platform API.
+
+Not every `/v3` route has a `/v1` twin. Restore database, restore group and invalidate database tokens are only on `/v3`. A `/v1` route finds the IDs, then calls the same handler as its `/v3` route. The behavior and the roles are the same. The reference labels these pairs `(v1)` and `(v3)`.
+
+## Server fleets and instances
+
+A **server fleet** is the unit of scaling and configuration for `turso-server` **instances**. Each group is assigned to a fleet, and each database is placed on one instance of that fleet.
+
+The config of an instance is the fleet config plus the explicit overrides of that instance, so instances of one fleet can differ. When you update a fleet, `db-api` applies the new fleet config to all instances of the fleet and keeps their overrides. When you update an instance, the change applies only to that instance.
+
+Placement uses **markers**: key-value labels on databases and on instances. A database goes to the least-loaded instance of the fleet whose markers match, that is not cordoned and that is below its hard limits. If no instance matches, the platform provisions a new instance with the markers of the database. If every matching instance is above a soft limit, the platform provisions one more instance in the background. You can also [provision an instance](/api-reference/byoc/internal/provision-server-instance) yourself.
+
+## Errors
+
+Errors return JSON: `{"error": "<message>"}`. A `429` can include a `Retry-After` header. On `/v3` routes, an unknown organization ID returns `500`, not `404`.
+
+## Related
+
+- [BYOC](/cloud/byoc): overview of Turso Cloud in your own account
+- [BYOC API reference](/api-reference/byoc/user/create-database): one page per endpoint
+- [Platform API](/api-reference/introduction): the public Turso Cloud API

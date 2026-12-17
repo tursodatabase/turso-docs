@@ -1,0 +1,15 @@
+---
+sidebarTitle: Create Database (v1)
+openapi: "/api-reference/byoc-user-openapi.json POST /v1/organizations/{organizationSlug}/databases"
+---
+
+<RequestExample>
+
+```bash cURL
+curl -L -X POST 'https://user-api.example.com/v1/organizations/{organizationSlug}/databases' \
+  -H 'Authorization: Bearer TOKEN' \
+  -H 'Content-Type: application/json' \
+  -d '{"name": "new-database", "group": "default"}'
+```
+
+</RequestExample>
