@@ -1,0 +1,1998 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Turso BYOC API: User API",
+    "description": "The User API listener of db-api in a BYOC deployment. The caller needs a role in the organization.",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "https://{userApiHost}",
+      "description": "User API listener of db-api",
+      "variables": {
+        "userApiHost": {
+          "default": "user-api.example.com",
+          "description": "Host of the User API listener"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Organizations"
+    },
+    {
+      "name": "Databases"
+    },
+    {
+      "name": "Groups"
+    },
+    {
+      "name": "Auth"
+    }
+  ],
+  "paths": {
+    "/v2/organizations": {
+      "get": {
+        "summary": "List Organizations",
+        "description": "Lists the organizations the caller is a member of, with any role.\n\nRoles: any authenticated user.",
+        "operationId": "listUserOrganizations",
+        "tags": [
+          "Organizations"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "organizations": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Organization"
+                      }
+                    }
+                  },
+                  "required": [
+                    "organizations"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/v3/organizations/{organizationId}/databases": {
+      "get": {
+        "summary": "List Databases (v3)",
+        "description": "Lists the databases of the organization.\n\nRoles: viewer, member, admin, owner.",
+        "operationId": "listDatabases",
+        "tags": [
+          "Databases"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationId"
+          },
+          {
+            "$ref": "#/components/parameters/cursor"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/group_id"
+          },
+          {
+            "$ref": "#/components/parameters/parent_db_id"
+          },
+          {
+            "$ref": "#/components/parameters/search"
+          },
+          {
+            "$ref": "#/components/parameters/deleted"
+          },
+          {
+            "$ref": "#/components/parameters/group_name"
+          },
+          {
+            "$ref": "#/components/parameters/instance_name"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "databases": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Database"
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    }
+                  },
+                  "required": [
+                    "databases"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create Database (v3)",
+        "description": "Creates a database in a group. Database creation is rate limited per organization.\n\nRoles: member, admin, owner.",
+        "operationId": "createDatabase",
+        "tags": [
+          "Databases"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "database": {
+                      "$ref": "#/components/schemas/Database"
+                    }
+                  },
+                  "required": [
+                    "database"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDatabaseInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v3/organizations/{organizationId}/databases/{databaseId}": {
+      "get": {
+        "summary": "Retrieve Database (v3)",
+        "description": "Returns a database.\n\nRoles: viewer, member, admin, owner.",
+        "operationId": "getDatabase",
+        "tags": [
+          "Databases"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationId"
+          },
+          {
+            "$ref": "#/components/parameters/databaseId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "database": {
+                      "$ref": "#/components/schemas/Database"
+                    }
+                  },
+                  "required": [
+                    "database"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Database (v3)",
+        "description": "Deletes a database. A delete of a database that is already gone also returns `200`.\n\nRoles: member, admin, owner.",
+        "operationId": "deleteDatabase",
+        "tags": [
+          "Databases"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationId"
+          },
+          {
+            "$ref": "#/components/parameters/databaseId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "database": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "The deleted database name. `null` if the database was already gone."
+                    }
+                  },
+                  "required": [
+                    "database"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/v3/organizations/{organizationId}/databases/{databaseId}/restore": {
+      "post": {
+        "summary": "Restore Database",
+        "description": "Restores a deleted database. The organization must have the `allow_db_restore` feature.\n\nRoles: admin, owner.",
+        "operationId": "restoreDatabase",
+        "tags": [
+          "Databases"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationId"
+          },
+          {
+            "$ref": "#/components/parameters/databaseId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "database": {
+                      "$ref": "#/components/schemas/Database"
+                    }
+                  },
+                  "required": [
+                    "database"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestoreDatabaseInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v3/organizations/{organizationId}/databases/{databaseId}/auth/tokens": {
+      "post": {
+        "summary": "Create Database Token (v3)",
+        "description": "Creates a token for the database.\n\nRoles: member, admin, owner.",
+        "operationId": "createDatabaseToken",
+        "tags": [
+          "Databases"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationId"
+          },
+          {
+            "$ref": "#/components/parameters/databaseId"
+          },
+          {
+            "$ref": "#/components/parameters/expiration"
+          },
+          {
+            "$ref": "#/components/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "database": {
+                      "$ref": "#/components/schemas/Database"
+                    },
+                    "jwt": {
+                      "type": "string",
+                      "description": "The database token."
+                    }
+                  },
+                  "required": [
+                    "database",
+                    "jwt"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTokenInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v3/organizations/{organizationId}/databases/{databaseId}/auth/rotate": {
+      "post": {
+        "summary": "Invalidate Database Tokens",
+        "description": "Invalidates all tokens of the database that were issued before now. The request has no body.\n\nRoles: member, admin, owner.",
+        "operationId": "invalidateDatabaseTokens",
+        "tags": [
+          "Databases"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationId"
+          },
+          {
+            "$ref": "#/components/parameters/databaseId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "database": {
+                      "$ref": "#/components/schemas/Database"
+                    }
+                  },
+                  "required": [
+                    "database"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/v3/organizations/{organizationId}/groups": {
+      "get": {
+        "summary": "List Groups (v3)",
+        "description": "Lists the groups of the organization.\n\nRoles: viewer, member, admin, owner.",
+        "operationId": "listGroups",
+        "tags": [
+          "Groups"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Group"
+                      }
+                    }
+                  },
+                  "required": [
+                    "groups"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/v3/organizations/{organizationId}/groups/{groupId}": {
+      "get": {
+        "summary": "Retrieve Group (v3)",
+        "description": "Returns a group.\n\nRoles: viewer, member, admin, owner.",
+        "operationId": "getGroup",
+        "tags": [
+          "Groups"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationId"
+          },
+          {
+            "$ref": "#/components/parameters/groupId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "group": {
+                      "$ref": "#/components/schemas/Group"
+                    }
+                  },
+                  "required": [
+                    "group"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/v3/organizations/{organizationId}/groups/{groupId}/auth/tokens": {
+      "post": {
+        "summary": "Create Group Token (v3)",
+        "description": "Creates a token for all databases in the group.\n\nRoles: member, admin, owner.",
+        "operationId": "createGroupToken",
+        "tags": [
+          "Groups"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationId"
+          },
+          {
+            "$ref": "#/components/parameters/groupId"
+          },
+          {
+            "$ref": "#/components/parameters/expiration"
+          },
+          {
+            "$ref": "#/components/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "group": {
+                      "$ref": "#/components/schemas/Group"
+                    },
+                    "jwt": {
+                      "type": "string",
+                      "description": "The group token."
+                    }
+                  },
+                  "required": [
+                    "group",
+                    "jwt"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTokenInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v3/organizations/{organizationId}/groups/{groupId}/restore": {
+      "post": {
+        "summary": "Restore Group",
+        "description": "Restores a deleted group and the databases that were deleted with it. The request has no body.\n\nRoles: admin, owner.",
+        "operationId": "restoreGroup",
+        "tags": [
+          "Groups"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationId"
+          },
+          {
+            "$ref": "#/components/parameters/groupId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "group": {
+                      "$ref": "#/components/schemas/Group"
+                    },
+                    "databases": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Database"
+                      },
+                      "description": "The restored databases, in restore order."
+                    },
+                    "failures": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "description": "Errors by database ID for databases that did not restore. Restore them one by one."
+                    }
+                  },
+                  "required": [
+                    "group",
+                    "databases"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/v1/organizations/{organizationSlug}/databases": {
+      "get": {
+        "summary": "List Databases (v1)",
+        "description": "Lists the databases of the organization. Uses the organization slug and the database or group name. Same handler as the `/v3` route.\n\nRoles: viewer, member, admin, owner.",
+        "operationId": "listDatabasesBySlug",
+        "tags": [
+          "Databases"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationSlug"
+          },
+          {
+            "$ref": "#/components/parameters/cursor"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/group_id"
+          },
+          {
+            "$ref": "#/components/parameters/parent_db_id"
+          },
+          {
+            "$ref": "#/components/parameters/search"
+          },
+          {
+            "$ref": "#/components/parameters/deleted"
+          },
+          {
+            "$ref": "#/components/parameters/group_name"
+          },
+          {
+            "$ref": "#/components/parameters/instance_name"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "databases": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Database"
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    }
+                  },
+                  "required": [
+                    "databases"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create Database (v1)",
+        "description": "Creates a database in a group. Database creation is rate limited per organization. Uses the organization slug and the database or group name. Same handler as the `/v3` route.\n\nRoles: member, admin, owner.",
+        "operationId": "createDatabaseBySlug",
+        "tags": [
+          "Databases"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationSlug"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "database": {
+                      "$ref": "#/components/schemas/Database"
+                    }
+                  },
+                  "required": [
+                    "database"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDatabaseInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/organizations/{organizationSlug}/databases/{databaseName}": {
+      "get": {
+        "summary": "Retrieve Database (v1)",
+        "description": "Returns a database. Uses the organization slug and the database or group name. Same handler as the `/v3` route.\n\nRoles: viewer, member, admin, owner.",
+        "operationId": "getDatabaseByName",
+        "tags": [
+          "Databases"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationSlug"
+          },
+          {
+            "$ref": "#/components/parameters/databaseName"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "database": {
+                      "$ref": "#/components/schemas/Database"
+                    }
+                  },
+                  "required": [
+                    "database"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Database (v1)",
+        "description": "Deletes a database. Uses the organization slug and the database or group name. Same handler as the `/v3` route.\n\nRoles: member, admin, owner.",
+        "operationId": "deleteDatabaseByName",
+        "tags": [
+          "Databases"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationSlug"
+          },
+          {
+            "$ref": "#/components/parameters/databaseName"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "database": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "The deleted database name."
+                    }
+                  },
+                  "required": [
+                    "database"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/v1/organizations/{organizationSlug}/databases/{databaseName}/auth/tokens": {
+      "post": {
+        "summary": "Create Database Token (v1)",
+        "description": "Creates a token for the database. Uses the organization slug and the database or group name. Same handler as the `/v3` route.\n\nRoles: member, admin, owner.",
+        "operationId": "createDatabaseTokenByName",
+        "tags": [
+          "Databases"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationSlug"
+          },
+          {
+            "$ref": "#/components/parameters/databaseName"
+          },
+          {
+            "$ref": "#/components/parameters/expiration"
+          },
+          {
+            "$ref": "#/components/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "database": {
+                      "$ref": "#/components/schemas/Database"
+                    },
+                    "jwt": {
+                      "type": "string",
+                      "description": "The database token."
+                    }
+                  },
+                  "required": [
+                    "database",
+                    "jwt"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTokenInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/organizations/{organizationSlug}/groups": {
+      "get": {
+        "summary": "List Groups (v1)",
+        "description": "Lists the groups of the organization. Uses the organization slug and the database or group name. Same handler as the `/v3` route.\n\nRoles: viewer, member, admin, owner.",
+        "operationId": "listGroupsBySlug",
+        "tags": [
+          "Groups"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationSlug"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Group"
+                      }
+                    }
+                  },
+                  "required": [
+                    "groups"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/v1/organizations/{organizationSlug}/groups/{groupName}": {
+      "get": {
+        "summary": "Retrieve Group (v1)",
+        "description": "Returns a group. Uses the organization slug and the database or group name. Same handler as the `/v3` route.\n\nRoles: viewer, member, admin, owner.",
+        "operationId": "getGroupByName",
+        "tags": [
+          "Groups"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationSlug"
+          },
+          {
+            "$ref": "#/components/parameters/groupName"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "group": {
+                      "$ref": "#/components/schemas/Group"
+                    }
+                  },
+                  "required": [
+                    "group"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/v1/organizations/{organizationSlug}/groups/{groupName}/auth/tokens": {
+      "post": {
+        "summary": "Create Group Token (v1)",
+        "description": "Creates a token for all databases in the group. Uses the organization slug and the database or group name. Same handler as the `/v3` route.\n\nRoles: member, admin, owner.",
+        "operationId": "createGroupTokenByName",
+        "tags": [
+          "Groups"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationSlug"
+          },
+          {
+            "$ref": "#/components/parameters/groupName"
+          },
+          {
+            "$ref": "#/components/parameters/expiration"
+          },
+          {
+            "$ref": "#/components/parameters/authorization"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "group": {
+                      "$ref": "#/components/schemas/Group"
+                    },
+                    "jwt": {
+                      "type": "string",
+                      "description": "The group token."
+                    }
+                  },
+                  "required": [
+                    "group",
+                    "jwt"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTokenInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/validate": {
+      "get": {
+        "summary": "Validate Token",
+        "description": "Checks that the token is valid and returns its expiry. The `turso auth validate` command calls it.",
+        "operationId": "validateToken",
+        "tags": [
+          "Auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "exp": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "The `exp` claim of the token (Unix seconds)."
+                    }
+                  },
+                  "required": [
+                    "exp"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "OrganizationFeatures": {
+        "type": "object",
+        "properties": {
+          "allow_rules_config": {
+            "type": "boolean",
+            "description": "Allows per-database IP and AWS VPC endpoint allow-lists."
+          },
+          "allow_db_restore": {
+            "type": "boolean",
+            "description": "Allows restore of deleted databases."
+          }
+        }
+      },
+      "Organization": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "blocked_reads",
+          "blocked_writes",
+          "public_jwt_key",
+          "features"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The organization ID."
+          },
+          "name": {
+            "type": "string",
+            "description": "The organization name."
+          },
+          "slug": {
+            "type": "string",
+            "description": "The organization slug."
+          },
+          "blocked_reads": {
+            "type": "boolean",
+            "description": "Reads are blocked for the organization."
+          },
+          "blocked_writes": {
+            "type": "boolean",
+            "description": "Writes are blocked for the organization."
+          },
+          "public_jwt_key": {
+            "type": "string",
+            "description": "The public key that verifies the organization's database tokens."
+          },
+          "features": {
+            "$ref": "#/components/schemas/OrganizationFeatures"
+          },
+          "markers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The stored organization markers."
+          }
+        }
+      },
+      "Group": {
+        "type": "object",
+        "required": [
+          "uuid",
+          "name",
+          "locations",
+          "primary",
+          "archived",
+          "version"
+        ],
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "The group ID."
+          },
+          "name": {
+            "type": "string",
+            "description": "The group name."
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The group locations."
+          },
+          "primary": {
+            "type": "string",
+            "description": "The primary location."
+          },
+          "archived": {
+            "type": "boolean",
+            "description": "Legacy field. Always `false`."
+          },
+          "version": {
+            "type": "string",
+            "description": "The group version."
+          }
+        }
+      },
+      "ParentDatabase": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The parent database name."
+          },
+          "id": {
+            "type": "string",
+            "description": "The parent database ID."
+          },
+          "branched_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the branch was made."
+          }
+        }
+      },
+      "AllowRules": {
+        "type": "object",
+        "properties": {
+          "allowed_ips": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Client IPs or CIDRs that can connect."
+          },
+          "allowed_aws_vpc_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "AWS VPC endpoint IDs (`vpce-...`) that can connect."
+          }
+        }
+      },
+      "Database": {
+        "type": "object",
+        "required": [
+          "created_at",
+          "Name",
+          "DbId",
+          "Hostname",
+          "block_reads",
+          "block_writes",
+          "delete_protection",
+          "parent",
+          "group_id",
+          "organization_id",
+          "auth_role_id"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the database was created."
+          },
+          "Name": {
+            "type": "string",
+            "description": "The database name."
+          },
+          "DbId": {
+            "type": "string",
+            "description": "The database ID."
+          },
+          "hostname": {
+            "type": "string",
+            "description": "The database hostname."
+          },
+          "Hostname": {
+            "type": "string",
+            "description": "The database hostname (legacy key)."
+          },
+          "group": {
+            "type": "string",
+            "description": "The group name."
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The database regions."
+          },
+          "primaryRegion": {
+            "type": "string",
+            "description": "The primary region."
+          },
+          "block_reads": {
+            "type": "boolean",
+            "description": "Reads are blocked."
+          },
+          "block_writes": {
+            "type": "boolean",
+            "description": "Writes are blocked."
+          },
+          "delete_protection": {
+            "type": "boolean",
+            "description": "Delete protection is on."
+          },
+          "allow_rules_config": {
+            "$ref": "#/components/schemas/AllowRules"
+          },
+          "encryption_cipher": {
+            "type": "string",
+            "description": "The encryption cipher, if the database is encrypted."
+          },
+          "placement_markers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The placement markers."
+          },
+          "parent": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ParentDatabase"
+              }
+            ],
+            "nullable": true,
+            "description": "The parent database of a branch, or `null`."
+          },
+          "group_id": {
+            "type": "string",
+            "description": "The group ID."
+          },
+          "organization_id": {
+            "type": "string",
+            "description": "The organization ID."
+          },
+          "auth_role_id": {
+            "type": "string",
+            "description": "The auth role ID of the database."
+          },
+          "deleted_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the database was deleted. Only on deleted databases."
+          },
+          "group_deleted_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the group of the database was deleted, if it is deleted."
+          }
+        }
+      },
+      "Pagination": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "description": "Cursor for the next page. Send it as `cursor`. `null` on the last page."
+          }
+        }
+      },
+      "DatabaseSeed": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "The seed type, for example `database` or `database_upload`."
+          },
+          "name": {
+            "type": "string",
+            "description": "The source database name, for `database` seeds."
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The point in time to seed from."
+          }
+        }
+      },
+      "RemoteEncryption": {
+        "type": "object",
+        "properties": {
+          "encryption_key": {
+            "type": "string",
+            "description": "The base64 encryption key."
+          },
+          "encryption_cipher": {
+            "type": "string",
+            "description": "The cipher, for example `aes256gcm`."
+          }
+        }
+      },
+      "CreateDatabaseInput": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The database name."
+          },
+          "group": {
+            "type": "string",
+            "description": "The group name. Do not set it together with `group_id`."
+          },
+          "group_id": {
+            "type": "string",
+            "description": "The group ID. Do not set it together with `group`."
+          },
+          "seed": {
+            "$ref": "#/components/schemas/DatabaseSeed"
+          },
+          "parent_db_id": {
+            "type": "string",
+            "description": "The parent database ID, for a branch."
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The point in time of the parent to branch from."
+          },
+          "size_limit": {
+            "type": "string",
+            "description": "The maximum database size, for example `1gb`."
+          },
+          "is_schema": {
+            "type": "boolean",
+            "description": "Create a schema database."
+          },
+          "schema": {
+            "type": "string",
+            "description": "The schema database to use."
+          },
+          "allow_attach": {
+            "type": "boolean",
+            "description": "Allow `ATTACH` of this database."
+          },
+          "remote_encryption": {
+            "$ref": "#/components/schemas/RemoteEncryption"
+          },
+          "use_tursodb": {
+            "type": "boolean",
+            "description": "Create the database on tursodb."
+          }
+        }
+      },
+      "FineGrainedPermission": {
+        "type": "object",
+        "properties": {
+          "t": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Table names."
+          },
+          "a": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Allowed operations."
+          }
+        }
+      },
+      "CreateTokenInput": {
+        "type": "object",
+        "properties": {
+          "fine_grained_permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FineGrainedPermission"
+            },
+            "description": "Per-table permissions of the token."
+          }
+        }
+      },
+      "RestoreDatabaseInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "A new name for the restored database. Default: the old name."
+          }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Bad Request",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "description": "The error message",
+                  "example": "invalid request body"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "The token is missing or invalid",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "description": "The error message",
+                  "example": "token is missing"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "The caller has no role for this action",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "description": "The error message",
+                  "example": "user has no access for the action"
+                }
+              }
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "The group or database does not exist. On `/v1` routes, also returned for an unknown organization slug",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "description": "The error message",
+                  "example": "could not find database"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Conflict",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "description": "The error message",
+                  "example": "database is not ready"
+                }
+              }
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Too many requests from this organization",
+        "headers": {
+          "Retry-After": {
+            "description": "Seconds to wait before a retry",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "description": "The error message",
+                  "example": "too many requests from this organization, retry after 5s"
+                }
+              }
+            }
+          }
+        }
+      },
+      "InternalError": {
+        "description": "Internal Server Error. On `/v3` routes, an unknown organization ID also returns `500`",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "description": "The error message",
+                  "example": "internal error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "parameters": {
+      "organizationId": {
+        "in": "path",
+        "name": "organizationId",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "The organization ID."
+      },
+      "organizationSlug": {
+        "in": "path",
+        "name": "organizationSlug",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "The organization slug."
+      },
+      "databaseId": {
+        "in": "path",
+        "name": "databaseId",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "The database ID."
+      },
+      "databaseName": {
+        "in": "path",
+        "name": "databaseName",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "The database name."
+      },
+      "groupId": {
+        "in": "path",
+        "name": "groupId",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "The group ID."
+      },
+      "groupName": {
+        "in": "path",
+        "name": "groupName",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "The group name."
+      },
+      "expiration": {
+        "in": "query",
+        "name": "expiration",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "description": "Token lifetime as a duration, for example `2w1d30m`. Empty, `none`, `never` or `default` gives a token that does not expire.",
+        "example": "2w"
+      },
+      "authorization": {
+        "in": "query",
+        "name": "authorization",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "full-access",
+            "read-only"
+          ],
+          "default": "full-access"
+        },
+        "description": "The token scope. The `viewer` role cannot create tokens."
+      },
+      "cursor": {
+        "in": "query",
+        "name": "cursor",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "description": "The `pagination.next` value of the previous page."
+      },
+      "limit": {
+        "in": "query",
+        "name": "limit",
+        "required": false,
+        "schema": {
+          "type": "integer"
+        },
+        "description": "The maximum number of databases on the page."
+      },
+      "group_id": {
+        "in": "query",
+        "name": "group_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "description": "Only databases in this group."
+      },
+      "parent_db_id": {
+        "in": "query",
+        "name": "parent_db_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "description": "Only branches of this database."
+      },
+      "search": {
+        "in": "query",
+        "name": "search",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "description": "Filter databases by this search text."
+      },
+      "deleted": {
+        "in": "query",
+        "name": "deleted",
+        "required": false,
+        "schema": {
+          "type": "boolean"
+        },
+        "description": "`true` lists deleted databases instead of live ones."
+      },
+      "group_name": {
+        "in": "query",
+        "name": "group_name",
+        "required": false,
+        "style": "form",
+        "explode": true,
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "description": "Only databases in these groups. Repeat the parameter for more than one."
+      },
+      "instance_name": {
+        "in": "query",
+        "name": "instance_name",
+        "required": false,
+        "style": "form",
+        "explode": true,
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "description": "Only databases on these server instances. Repeat the parameter for more than one."
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT. The `sub` claim identifies the caller."
+      }
+    }
+  }
+}

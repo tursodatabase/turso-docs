@@ -179,7 +179,13 @@
               "cloud/limitations",
               "cloud/migrate-to-turso",
               "cloud/durability",
-              "cloud/byoc",
+              {
+                "group": "BYOC",
+                "pages": [
+                  "cloud/byoc",
+                  "cloud/byoc-api"
+                ]
+              },
               "cloud/private-endpoints",
               "cloud/allow-rules",
               "cloud/encryption",
@@ -654,6 +660,124 @@
                       "api-reference/tokens/revoke",
                       "api-reference/tokens/list-organization",
                       "api-reference/tokens/revoke-organization"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "group": "BYOC API Reference",
+            "pages": [
+              {
+                "group": "User API",
+                "pages": [
+                  {
+                    "group": "Organizations",
+                    "icon": "user-group",
+                    "pages": [
+                      "api-reference/byoc/user/list-organizations"
+                    ]
+                  },
+                  {
+                    "group": "Databases",
+                    "icon": "database",
+                    "pages": [
+                      "api-reference/byoc/user/list-databases",
+                      "api-reference/byoc/user/v1-list-databases",
+                      "api-reference/byoc/user/create-database",
+                      "api-reference/byoc/user/v1-create-database",
+                      "api-reference/byoc/user/retrieve-database",
+                      "api-reference/byoc/user/v1-retrieve-database",
+                      "api-reference/byoc/user/delete-database",
+                      "api-reference/byoc/user/v1-delete-database",
+                      "api-reference/byoc/user/restore-database",
+                      "api-reference/byoc/user/create-database-token",
+                      "api-reference/byoc/user/v1-create-database-token",
+                      "api-reference/byoc/user/invalidate-database-tokens"
+                    ]
+                  },
+                  {
+                    "group": "Groups",
+                    "icon": "sitemap",
+                    "pages": [
+                      "api-reference/byoc/user/list-groups",
+                      "api-reference/byoc/user/v1-list-groups",
+                      "api-reference/byoc/user/retrieve-group",
+                      "api-reference/byoc/user/v1-retrieve-group",
+                      "api-reference/byoc/user/create-group-token",
+                      "api-reference/byoc/user/v1-create-group-token",
+                      "api-reference/byoc/user/restore-group"
+                    ]
+                  },
+                  {
+                    "group": "Auth",
+                    "icon": "key",
+                    "pages": [
+                      "api-reference/byoc/user/validate-token"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Internal API",
+                "pages": [
+                  {
+                    "group": "Organizations",
+                    "icon": "user-group",
+                    "pages": [
+                      "api-reference/byoc/internal/retrieve-organization",
+                      "api-reference/byoc/internal/register-organization",
+                      "api-reference/byoc/internal/update-organization",
+                      "api-reference/byoc/internal/unregister-organization"
+                    ]
+                  },
+                  {
+                    "group": "Groups",
+                    "icon": "sitemap",
+                    "pages": [
+                      "api-reference/byoc/internal/list-groups",
+                      "api-reference/byoc/internal/retrieve-group",
+                      "api-reference/byoc/internal/register-group",
+                      "api-reference/byoc/internal/configure-group",
+                      "api-reference/byoc/internal/unregister-group",
+                      "api-reference/byoc/internal/create-group-token",
+                      "api-reference/byoc/internal/invalidate-group-tokens",
+                      "api-reference/byoc/internal/restore-group"
+                    ]
+                  },
+                  {
+                    "group": "Databases",
+                    "icon": "database",
+                    "pages": [
+                      "api-reference/byoc/internal/list-databases",
+                      "api-reference/byoc/internal/create-database",
+                      "api-reference/byoc/internal/retrieve-database",
+                      "api-reference/byoc/internal/configure-database",
+                      "api-reference/byoc/internal/delete-database",
+                      "api-reference/byoc/internal/rename-database",
+                      "api-reference/byoc/internal/restore-database",
+                      "api-reference/byoc/internal/create-database-token",
+                      "api-reference/byoc/internal/invalidate-database-tokens"
+                    ]
+                  },
+                  {
+                    "group": "Server Fleets",
+                    "icon": "server",
+                    "pages": [
+                      "api-reference/byoc/internal/list-server-fleets",
+                      "api-reference/byoc/internal/update-server-fleet"
+                    ]
+                  },
+                  {
+                    "group": "Server Instances",
+                    "icon": "microchip",
+                    "pages": [
+                      "api-reference/byoc/internal/list-server-instances",
+                      "api-reference/byoc/internal/provision-server-instance",
+                      "api-reference/byoc/internal/update-server-instance",
+                      "api-reference/byoc/internal/delete-server-instance",
+                      "api-reference/byoc/internal/list-server-instance-databases"
                     ]
                   }
                 ]

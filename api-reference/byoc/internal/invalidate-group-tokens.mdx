@@ -1,0 +1,15 @@
+---
+sidebarTitle: Invalidate Group Tokens
+openapi: "/api-reference/byoc-internal-openapi.json POST /v3/organizations/{organizationId}/groups/{groupId}/auth/rotate"
+---
+
+<RequestExample>
+
+```bash cURL
+curl -L -X POST 'https://internal-api.example.com/v3/organizations/{organizationId}/groups/{groupId}/auth/rotate' \
+  -H 'Authorization: Bearer TOKEN' \
+  -H 'Content-Type: application/json' \
+  -d '{"invalidation_time": "2026-01-01T00:00:00Z"}'
+```
+
+</RequestExample>

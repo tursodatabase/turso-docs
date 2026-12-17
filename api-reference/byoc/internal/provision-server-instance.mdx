@@ -1,0 +1,15 @@
+---
+sidebarTitle: Provision Server Instance
+openapi: "/api-reference/byoc-internal-openapi.json POST /v3/server-fleets/{serverFleetId}/provision-instance"
+---
+
+<RequestExample>
+
+```bash cURL
+curl -L -X POST 'https://internal-api.example.com/v3/server-fleets/{serverFleetId}/provision-instance' \
+  -H 'Authorization: Bearer TOKEN' \
+  -H 'Content-Type: application/json' \
+  -d '{"markers": {"turso.io/database-type": "tursodb"}}'
+```
+
+</RequestExample>

@@ -1,0 +1,15 @@
+---
+sidebarTitle: Update Server Fleet
+openapi: "/api-reference/byoc-internal-openapi.json PATCH /v3/server-fleets/{serverFleetId}"
+---
+
+<RequestExample>
+
+```bash cURL
+curl -L -X PATCH 'https://internal-api.example.com/v3/server-fleets/{serverFleetId}' \
+  -H 'Authorization: Bearer TOKEN' \
+  -H 'Content-Type: application/json' \
+  -d '{"ServerImage": "IMAGE"}'
+```
+
+</RequestExample>

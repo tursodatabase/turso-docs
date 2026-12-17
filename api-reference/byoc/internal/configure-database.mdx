@@ -1,0 +1,15 @@
+---
+sidebarTitle: Configure Database
+openapi: "/api-reference/byoc-internal-openapi.json PATCH /v3/organizations/{organizationId}/databases/{databaseId}"
+---
+
+<RequestExample>
+
+```bash cURL
+curl -L -X PATCH 'https://internal-api.example.com/v3/organizations/{organizationId}/databases/{databaseId}' \
+  -H 'Authorization: Bearer TOKEN' \
+  -H 'Content-Type: application/json' \
+  -d '{"block_writes": true}'
+```
+
+</RequestExample>

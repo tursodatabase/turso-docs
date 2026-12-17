@@ -1,0 +1,15 @@
+---
+sidebarTitle: Register Organization
+openapi: "/api-reference/byoc-internal-openapi.json POST /v3/organizations/{organizationId}"
+---
+
+<RequestExample>
+
+```bash cURL
+curl -L -X POST 'https://internal-api.example.com/v3/organizations/{organizationId}' \
+  -H 'Authorization: Bearer TOKEN' \
+  -H 'Content-Type: application/json' \
+  -d '{"name": "my-org", "slug": "my-org", "members": [{"user_id": "USER_ID", "role": "owner"}]}'
+```
+
+</RequestExample>
