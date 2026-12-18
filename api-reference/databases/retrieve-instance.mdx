@@ -18,10 +18,7 @@ const turso = createClient({
   token: "",
 });
 
-const instance = await turso.databases.retrieveInstance(
-  "my-db",
-  "instanceName",
-);
+const instance = await turso.databases.getInstance("my-db", "instanceName");
 ```
 
 </RequestExample>

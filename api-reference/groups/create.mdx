@@ -27,8 +27,7 @@ const turso = createClient({
   token: "",
 });
 
-const group = await turso.groups.create("new-group", {
-  location: "lhr",
+const group = await turso.groups.create("new-group", "lhr", {
   extensions: ["vector", "uuid"], // 'all'
 });
 ```

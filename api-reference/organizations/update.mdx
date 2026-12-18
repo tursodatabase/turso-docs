@@ -31,7 +31,7 @@ const turso = createClient({
   token: "",
 });
 
-const organization = await turso.organizations.update("mycompany", {
+const organization = await turso.organizations.update({
   overages: true,
 });
 ```

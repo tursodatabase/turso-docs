@@ -151,7 +151,9 @@ const turso = createClient({
   token: "",
 });
 
-const database = await turso.databases.create("my-db", "ams");
+const database = await turso.databases.create("my-db", {
+  group: "default",
+});
 ```
 
 </CodeGroup>

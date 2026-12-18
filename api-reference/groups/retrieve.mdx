@@ -18,7 +18,7 @@ const turso = createClient({
   token: "",
 });
 
-const group = await turso.groups.retrieve("default");
+const group = await turso.groups.get("default");
 ```
 
 </RequestExample>
