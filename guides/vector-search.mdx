@@ -30,9 +30,17 @@ Sparse vectors only store non-zero values and their indices, making them memory-
 
 | Function | Storage per dimension | Best for |
 |----------|----------------------|----------|
-| `vector8` | 1 byte (+8 bytes overhead) | Large-scale search where ~4x compression vs Float32 is worth minimal precision loss |
+| `vector8` | 1 byte, plus 11 bytes per vector and up to 3 bytes of padding | Large collections where some loss of precision is acceptable |
 
-Values are linearly quantized to the 0-255 range using min/max scaling. Dequantization: `f_i = alpha * q_i + shift`.
+`vector8` accepts numbers, including negative and fractional values. It uses each vector's minimum and maximum to assign integer codes from 0 to 255. The step size is `(max - min) / 255`. `vector_extract` reconstructs each value as `min + code * step`.
+
+In this example, the step size is 2, so `0.5` rounds to `0`.
+
+```sql
+SELECT vector_extract(v), length(v)
+FROM (SELECT vector8('[-2, 0.5, 508]') AS v);
+-- [-2,0,508] | 15
+```
 
 ### Binary Vectors
 
