@@ -189,7 +189,13 @@
               "cloud/private-endpoints",
               "cloud/allow-rules",
               "cloud/encryption",
-              "help/usage-and-billing",
+              {
+                "group": "Account and billing",
+                "pages": [
+                  "help/usage-and-billing",
+                  "help/delete-account"
+                ]
+              },
               "features/ai-and-embeddings",
               {
                 "group": "Embedded Replicas",
