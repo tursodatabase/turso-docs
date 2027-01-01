@@ -196,6 +196,12 @@
                   "help/delete-account"
                 ]
               },
+              {
+                "group": "Database management",
+                "pages": [
+                  "cloud/find-database-id"
+                ]
+              },
               "features/ai-and-embeddings",
               {
                 "group": "Embedded Replicas",
