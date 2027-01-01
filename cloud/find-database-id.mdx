@@ -1,0 +1,53 @@
+---
+title: Find Your Database ID
+description: Find your Turso Cloud database UUID using the CLI, Platform API, or browser developer tools.
+---
+
+Every Turso Cloud database has a UUID. The Turso CLI displays it as `ID`, and the Platform API returns it as `DbId`.
+
+## Using the CLI
+
+Run `turso db show` with your database name.
+
+```bash
+turso db show <database-name>
+```
+
+The output includes the database ID, URL, group, and locations. Copy the value next to `ID:`.
+
+See the [`turso db show` command reference](/cli/db/show) for available flags.
+
+## Using the Platform API
+
+In the [Turso Dashboard](https://app.turso.tech), open your organization's **Settings → API Tokens → Create Token**. Select the group that contains your database and choose **Read-only**. Creating a group-scoped token requires an organization admin or owner. See [Platform API authentication](/api-reference/authentication#group-scoped-tokens).
+
+Replace `<org-slug>` with the first segment after `app.turso.tech/` in your dashboard URL and `<database-name>` with your database name. In PowerShell, use the built-in `Invoke-RestMethod` command. You can also use cURL (`curl.exe` in PowerShell).
+
+<CodeGroup>
+
+```powershell PowerShell
+$token = Read-Host "Enter your Platform API token"
+Invoke-RestMethod `
+  -Uri "https://api.turso.tech/v1/organizations/<org-slug>/databases/<database-name>" `
+  -Headers @{ Authorization = "Bearer $token" } |
+  Select-Object -ExpandProperty database
+```
+
+```bash cURL
+curl --fail --silent --show-error \
+  -H "Authorization: Bearer ${TURSO_API_TOKEN}" \
+  "https://api.turso.tech/v1/organizations/<org-slug>/databases/<database-name>"
+```
+
+</CodeGroup>
+
+For the cURL example, set `TURSO_API_TOKEN` in your shell first. The [Retrieve Database response](/api-reference/databases/retrieve) includes `DbId`, `Hostname`, and `primaryRegion` in the `database` object. Copy `DbId`, then return to **API Tokens** in the dashboard to revoke the token you created for this lookup.
+
+## Using the Dashboard and DevTools
+
+The dashboard sends the UUID with the database page. You can find it in your browser's developer tools.
+
+1. Sign in to the [Turso Dashboard](https://app.turso.tech) and open your database at `https://app.turso.tech/<org-slug>/databases/<database-name>`.
+2. Open your browser's developer tools and go to **Network**. In Chrome, select the **Doc** filter. Reload the page with developer tools open.
+3. Select the document request for the database page. The **Name** column usually shows your database name.
+4. Open the **Response** tab and search for `DbId`. If there are multiple matches, check the nearby `Name` or `hostname` to confirm the record belongs to your database, then copy its `DbId` value.
