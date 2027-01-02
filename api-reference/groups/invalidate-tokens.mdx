@@ -24,7 +24,7 @@ const turso = createClient({
   token: "",
 });
 
-const response = await turso.groups.invalidateTokens("default");
+const response = await turso.groups.rotateTokens("default");
 ```
 
 </RequestExample>
