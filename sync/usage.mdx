@@ -44,7 +44,7 @@ const db = await connect({
   url: 'turso://...',                            // remote URL (generated with turso db show <db-name> --url)
   authToken: process.env.TURSO_AUTH_TOKEN,        // authentication token (generated with turso db tokens create <db-name>)
   // longPollTimeoutMs: 10_000,                   // optional: server waits before replying to pull
-  // bootstrapIfEmpty: false,                     // set to false to avoid bootstrapping on first run
+  // url can also be a function: return null from it to avoid bootstrapping on first run
 });
 ```
 
@@ -82,7 +82,7 @@ db, err := turso.NewTursoSyncDb(ctx, turso.TursoSyncDbConfig{
 <Note>
 On the first run, the local database is automatically bootstrapped from the remote &mdash; so the remote must be reachable during the initial connect.
 
-If you set `bootstrap_if_empty` to `false`, the local database will start empty instead.
+To start with an empty local database instead, set `bootstrap_if_empty` to `false` (Python, Go). In TypeScript, pass `url` as a function that returns `null` until you want to sync.
 You can bootstrap or update it later at any time by explicitly calling `pull()`.
 </Note>
 
@@ -253,13 +253,15 @@ If your app needs to accept writes without internet connectivity, write locally 
 ```ts TypeScript
 import { connect } from '@tursodatabase/sync';
 
-// bootstrapIfEmpty: false lets the app start offline without
-// needing to reach the remote on first launch
+// Update this flag from your app's connectivity check
+let online = false;
+
+// While url returns null, sync is paused, so the app can start offline
+// without needing to reach the remote on first launch
 const db = await connect({
   path: './local.db',
-  url: process.env.TURSO_URL!,
+  url: () => (online ? process.env.TURSO_URL! : null),
   authToken: process.env.TURSO_AUTH_TOKEN!,
-  bootstrapIfEmpty: false,
 });
 
 async function syncWhenOnline(db) {

@@ -25,7 +25,7 @@ import { connect } from "@tursodatabase/database";
 const db = await connect("agent-workflow.db");
 
 // Agent can now store and query data locally
-const stmt = db.prepare(`
+await db.exec(`
   CREATE TABLE IF NOT EXISTS steps (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     action TEXT NOT NULL,
@@ -33,13 +33,12 @@ const stmt = db.prepare(`
     timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
   )
 `);
-stmt.run();
 
 // Track agent workflow steps
-db.prepare("INSERT INTO steps (action, result) VALUES (?, ?)").run(
-  "fetch_data",
-  "success",
+const insertStep = await db.prepare(
+  "INSERT INTO steps (action, result) VALUES (?, ?)",
 );
+await insertStep.run("fetch_data", "success");
 ```
 
 Benefit from zero network latency, full offline capability, complete data privacy, and simple single-file deployment.
@@ -57,36 +56,39 @@ Use Turso Sync for agents that need persistent memory across sessions, coordinat
 💡 Conversational agents with session memory, multi-agent coordination systems, long-running workflows with recovery needs, and agents reporting to central systems.
 
 ```javascript
-import { connect } from "@tursodatabase/database";
+import { connect } from "@tursodatabase/sync";
 
 // Connect to a synced database (embedded locally, synced to Turso Cloud)
 const db = await connect({
   path: "agent-memory.db",
   url: "https://your-database.turso.io",
   authToken: "your-auth-token",
-  sync: "full", // Bidirectional sync
 });
 
+// Fetch the latest changes from Turso Cloud
+await db.pull();
+
 // Agent can access data from previous sessions or other agents
-const previousContext = db
-  .prepare("SELECT * FROM conversation_history WHERE session_id = ?")
-  .all("session-123");
-
-// New data is automatically synced to cloud and other agent instances
-db.prepare("INSERT INTO agent_actions (agent_id, action) VALUES (?, ?)").run(
-  "agent-1",
-  "processed_document",
+const selectHistory = await db.prepare(
+  "SELECT * FROM conversation_history WHERE session_id = ?",
 );
+const previousContext = await selectHistory.all("session-123");
 
-// Manually trigger sync if needed
-await db.sync();
+// New data is written to the local database first
+const insertAction = await db.prepare(
+  "INSERT INTO agent_actions (agent_id, action) VALUES (?, ?)",
+);
+await insertAction.run("agent-1", "processed_document");
+
+// Send local writes to Turso Cloud, where other agents can pull them
+await db.push();
 ```
 
-💡 Persistent memory across restarts, multi-agent coordination via shared state, cloud backup and durability, with fast local reads and background sync.
+💡 Persistent memory across restarts, multi-agent coordination via shared state, cloud backup and durability, with fast local reads and explicit sync.
 
 <Info>
 
-**Sync modes:** `sync` (bidirectional), `pull` (cloud → agent), `push` (agent → cloud).
+**Sync is explicit:** call `pull()` (cloud → agent) and `push()` (agent → cloud) when your agent needs them. See [Turso Sync](/sync/usage) for details.
 
 </Info>
 
@@ -115,27 +117,33 @@ Independent agents performing separate tasks with no coordination needs and maxi
 Multiple agents connect to the same synced database. Best for coordinated agent systems.
 
 ```javascript
+import { connect } from "@tursodatabase/sync";
+
 // Agent 1 connects and writes tasks
 const agent1DB = await connect({
   path: "agent-1-local.db",
   url: "https://shared-tasks.turso.io",
   authToken: process.env.TURSO_TOKEN,
-  sync: "full",
 });
 
-agent1DB.prepare("INSERT INTO tasks (status) VALUES (?)").run("pending");
+const insertTask = await agent1DB.prepare(
+  "INSERT INTO tasks (status) VALUES (?)",
+);
+await insertTask.run("pending");
+await agent1DB.push();
 
 // Agent 2 connects to same database and reads tasks
 const agent2DB = await connect({
   path: "agent-2-local.db",
   url: "https://shared-tasks.turso.io", // Same database
   authToken: process.env.TURSO_TOKEN,
-  sync: "full",
 });
 
-const pendingTasks = agent2DB
-  .prepare("SELECT * FROM tasks WHERE status = ?")
-  .all("pending");
+await agent2DB.pull();
+const selectTasks = await agent2DB.prepare(
+  "SELECT * FROM tasks WHERE status = ?",
+);
+const pendingTasks = await selectTasks.all("pending");
 ```
 
 💡 Agents coordinating work through shared task queues or a common knowledge base.
@@ -145,21 +153,27 @@ const pendingTasks = agent2DB
 A central synced database with agents pushing results and pulling new tasks.
 
 ```javascript
+import { connect } from "@tursodatabase/sync";
+
 // Worker agents push results only
 const workerDB = await connect({
   path: "worker-local.db",
   url: "https://hub.turso.io",
   authToken: process.env.WORKER_TOKEN,
-  sync: "push", // Only push results to cloud
 });
+
+// After writing results locally, push them to the cloud
+await workerDB.push();
 
 // Coordinator agent pulls from all workers
 const coordinatorDB = await connect({
   path: "coordinator-local.db",
   url: "https://hub.turso.io",
   authToken: process.env.COORDINATOR_TOKEN,
-  sync: "pull", // Only pull data from cloud
 });
+
+// Pull the latest results from the cloud
+await coordinatorDB.pull();
 ```
 
 💡 Many worker agents feeding results to a central coordinator for monitoring or aggregation with unidirectional data flow.
@@ -182,7 +196,7 @@ async function provisionAgentDatabase(agentId) {
     group: "default",
   });
 
-  console.log(`Database created for agent ${agentId}: ${database.Name}`);
+  console.log(`Database created for agent ${agentId}: ${database.name}`);
   return database;
 }
 ```
